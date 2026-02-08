@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Abarro - Registro de Vendedores</title>
+    <script src="https://cdn.tailwindcss.com"></script> </head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+    <div class="bg-white p-8 rounded-lg shadow-lg w-96">
+        <h1 class="text-2xl font-bold mb-6 text-blue-600 text-center">Registro Abarro 🛒</h1>
+        <form id="registroForm" class="space-y-4">
+            <input type="text" id="nombre" placeholder="Nombre Completo" class="w-full p-2 border rounded" required>
+            <input type="text" id="celular" placeholder="Celular" class="w-full p-2 border rounded" required>
+            <input type="email" id="email" placeholder="Correo Electrónico" class="w-full p-2 border rounded" required>
+            <input type="password" id="password" placeholder="Contraseña" class="w-full p-2 border rounded" required>
+            <input type="text" id="mercado_id" placeholder="ID de tu Mercado (ej: C086...)" class="w-full p-2 border rounded" required>
+            <button type="submit" class="w-full bg-blue-500 text-white p-2 rounded hover:bg-blue-600 transition">Registrar Casero</button>
+        </form>
+        <div id="mensaje" class="mt-4 text-center text-sm font-semibold"></div>
+    </div>
+
+    <script>
+        document.getElementById('registroForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const mensajeDiv = document.getElementById('mensaje');
+            
+            // Datos que enviaremos a tu API de FastAPI
+            const datos = {
+                nombre_completo: document.getElementById('nombre').value,
+                celular: document.getElementById('celular').value,
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value,
+                mercado_id: document.getElementById('mercado_id').value
+            };
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/registro-vendedor', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(datos)
+                });
+                
+                const result = await response.json();
+                if (response.ok) {
+                    mensajeDiv.className = "mt-4 text-center text-green-600";
+                    mensajeDiv.innerText = "¡Registro Protegido con éxito! ✅";
+                } else {
+                    mensajeDiv.className = "mt-4 text-center text-red-600";
+                    mensajeDiv.innerText = "Error: " + (result.detail || "Datos inválidos");
+                }
+            } catch (error) {
+                mensajeDiv.innerText = "No se pudo conectar con el servidor ❌";
+            }
+        });
+    </script>
+</body>
+</html>
